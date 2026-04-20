@@ -19,8 +19,8 @@ public class DeviceController {
     private DeviceService deviceService;
 
     @GetMapping
-    public String showDevice(Model model, @RequestParam(required = false) String keyword) {
-        model.addAttribute("devices", deviceService.searchDevices(null));
+    public String showDevice(Model model, @RequestParam(name = "keyword", required = false) String keyword) {
+        model.addAttribute("devices", deviceService.searchDevices(keyword));
         model.addAttribute("keyword", keyword);
         return "list";
     }
@@ -31,13 +31,13 @@ public class DeviceController {
         return "form";
     }
 
-    @GetMapping("/save")
+    @PostMapping("/save")
     public String saveForm(@Valid @ModelAttribute Device device, BindingResult result, @RequestParam("file") MultipartFile file) {
         if (result.hasErrors()) {
             return "form";
         }
 
-        if (file.isEmpty()) {
+        if (!file.isEmpty()) {
             String fileName = file.getOriginalFilename();
             try {
                 file.transferTo(new File("uploads/" + fileName));
@@ -50,13 +50,13 @@ public class DeviceController {
         return "redirect:/device";
     }
     @GetMapping("/edit/{id}")
-    public String edit(@PathVariable("/edit/id") Long id, Model model) {
-        model.addAttribute("gadget", deviceService.findById(id));
+    public String edit(@PathVariable("id") Long id, Model model) {
+        model.addAttribute("device", deviceService.findById(id));
         return "form";
     }
 
     @GetMapping("/delete/{id}")
-    public String delete(@PathVariable("/delete/{id}") Long id) {
+    public String delete(@PathVariable("id") Long id) {
         deviceService.deleteDevice(id);
         return "redirect:/device";
     }
